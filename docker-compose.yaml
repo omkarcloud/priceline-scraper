@@ -1,0 +1,12 @@
+services:
+  priceline-scraper:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      # Optional: on your own computer leave this unset. Priceline refuses
+      # cloud servers (AWS, Google Cloud, Azure), so on a server set a
+      # datacenter proxy here.
+      # - PRICELINE_PROXY=http://user:pass@host:port
