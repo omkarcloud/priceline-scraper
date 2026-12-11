@@ -411,6 +411,16 @@ def test_hotel_reviews_page(no_cache, monkeypatch):
     assert found["pagination"]["total_count"] <= fetch.MAX_REVIEWS and found["rating"] == 7.7
 
 
+def test_hotel_reviews_pages_end_at_the_served_cap(no_cache, monkeypatch):
+    # The Luxor (49205): the site counts 6,676 reviews but serves the 2,000 newest; page 41 is a 400.
+    raw = fixture("hotel_reviews_41226")["data"]["reviewsByHotelIds"][0]
+    raw = {**raw, "hotelReviews": {**raw["hotelReviews"], "totalReviews": 6676, "totalPages": 134}}
+    monkeypatch.setattr(api, "fetch_hotel_reviews", lambda *args: raw)
+    found = api.hotel_reviews("49205", None, None, None, None, None, 40)
+    assert found["pagination"]["total_count"] == fetch.MAX_REVIEWS
+    assert found["pagination"]["total_pages"] == fetch.MAX_REVIEWS // fetch.REVIEW_PAGE_SIZE == 40
+
+
 def test_flight_pages(no_cache, monkeypatch):
     seen = {}
 

@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from cache import cached_call
 from priceline import cache_config as ttl
 from priceline import parsers, refs
-from priceline.fetch import (FLIGHT_PAGE_SIZE, HOTEL_PAGE_SIZE, REVIEW_PAGE_SIZE, PricelineNotFound, PricelineUpstreamError, fetch_airports, fetch_car_companies,
+from priceline.fetch import (FLIGHT_PAGE_SIZE, HOTEL_PAGE_SIZE, MAX_REVIEWS, REVIEW_PAGE_SIZE, PricelineNotFound, PricelineUpstreamError, fetch_airports, fetch_car_companies,
                              fetch_car_places, fetch_cars, fetch_city_at, fetch_flight_details,
                              fetch_flight_price_guide, fetch_flights, fetch_hotel_content, fetch_hotel_listings,
                              fetch_hotel_places, fetch_hotel_price_guidance, fetch_hotel_reviews,
@@ -294,7 +294,9 @@ def hotel_reviews(hotel, sort, rating, traveler_type, time_of_year, topic, page)
         "scores": found["scores"],
         "breakdown": found["breakdown"],
         "results": found["results"],
-        "pagination": _pagination(page, REVIEW_PAGE_SIZE, found["served_count"]),
+        # The site counts every review it holds (6,676 for the Luxor) but pages through its 2,000
+        # newest only: past page 40 the schema answers 400, so the pages end there.
+        "pagination": _pagination(page, REVIEW_PAGE_SIZE, min(found["served_count"], MAX_REVIEWS)),
     }
 
 
